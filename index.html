@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok爆款脚本生成器</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
+        #result h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        #resultContent {
+            white-space: pre-wrap;
+            line-height: 1.8;
+            color: #444;
+        }
+        .price {
+            text-align: center;
+            color: #e74c3c;
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        .loading {
+            text-align: center;
+            color: #666;
+            margin-top: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 TikTok爆款脚本生成器</h1>
+        <p class="subtitle">输入产品信息，AI帮你生成爆款脚本</p>
+        
+        <div class="form-group">
+            <label>产品名称</label>
+            <input type="text" id="product" placeholder="例如：便携式充电宝">
+        </div>
+        
+        <div class="form-group">
+            <label>目标受众</label>
+            <input type="text" id="audience" placeholder="例如：大学生、上班族">
+        </div>
+        
+        <div class="form-group">
+            <label>产品卖点（可选）</label>
+            <textarea id="features" placeholder="例如：轻薄便携、大容量、快充"></textarea>
+        </div>
+        
+        <div class="form-group">
+            <label>视频风格</label>
+            <select id="style">
+                <option value="种草安利">种草安利</option>
+                <option value="剧情搞笑">剧情搞笑</option>
+                <option value="知识科普">知识科普</option>
+                <option value="情感共鸣">情感共鸣</option>
+            </select>
+        </div>
+        
+        <button onclick="generateScript()" id="generateBtn">生成脚本</button>
+        
+        <p class="price">💰 ¥3.99/次</p>
+        
+        <div class="loading" id="loading">AI正在生成中...</div>
+        
+        <div id="result">
+            <h3>📝 生成的脚本</h3>
+            <div id="resultContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_KEY = 'sk-nboveohudoawoqmsrptudnpxrcxveebolozxmzxuerkljrnz';
+        const API_URL = 'https://api.siliconflow.cn/v1/chat/completions';
+        
+        async function generateScript() {
+            const product = document.getElementById('product').value.trim();
+            const audience = document.getElementById('audience').value.trim();
+            const features = document.getElementById('features').value.trim();
+            const style = document.getElementById('style').value;
+            
+            if (!product || !audience) {
+                alert('请填写产品名称和目标受众');
+                return;
+            }
+            
+            const btn = document.getElementById('generateBtn');
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            const resultContent = document.getElementById('resultContent');
+            
+            btn.disabled = true;
+            loading.style.display = 'block';
+            result.style.display = 'none';
+            
+            const prompt = `你是一个TikTok爆款脚本专家。请根据以下信息生成一个吸引人的TikTok视频脚本：
+
+产品名称：${product}
+目标受众：${audience}
+产品卖点：${features || '暂无'}
+视频风格：${style}
+
+请生成一个专业的TikTok视频脚本，包含：
+1. 开头钩子（0-3秒）- 吸引眼球
+2. 产品展示（3-15秒）- 展示卖点
+3. 行动号召（15-20秒）- 引导互动
+
+语言风格要口语化、接地气，能引发共鸣。`;
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: 'Qwen/Qwen2.5-7B-Instruct',
+                        messages: [
+                            { role: 'user', content: prompt }
+                        ],
+                        max_tokens: 1000,
+                        temperature: 0.7
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.choices && data.choices[0]) {
+                    resultContent.textContent = data.choices[0].message.content;
+                    result.style.display = 'block';
+                } else {
+                    alert('生成失败，请重试');
+                }
+            } catch (error) {
+                alert('错误: ' + error.message);
+            }
+            
+            btn.disabled = false;
+            loading.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
